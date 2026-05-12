@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Live Background Login</title>
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:Arial, Helvetica, sans-serif;
+        }
+
+        body{
+            height:100vh;
+            overflow:hidden;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            position:relative;
+        }
+
+        /* 🔥 LIVE MOVING VIDEO BACKGROUND */
+        .bg-video{
+            position:fixed;
+            right:0;
+            bottom:0;
+            min-width:100%;
+            min-height:100%;
+            object-fit:cover;
+            z-index:-2;
+        }
+
+        /* dark overlay */
+        .overlay{
+            position:fixed;
+            inset:0;
+            background:rgba(0,0,0,0.45);
+            backdrop-filter:blur(2px);
+            z-index:-1;
+        }
+
+        /* login card */
+        .login-box{
+            width:360px;
+            padding:40px;
+
+            background:rgba(255,255,255,0.12);
+
+            border:1px solid rgba(255,255,255,0.2);
+
+            backdrop-filter:blur(12px);
+
+            border-radius:20px;
+
+            box-shadow:0 8px 32px rgba(0,0,0,0.35);
+
+            text-align:center;
+
+            color:white;
+        }
+
+        .login-box h1{
+            margin-bottom:25px;
+            font-size:34px;
+            font-weight:bold;
+        }
+
+        .input-group{
+            margin-bottom:18px;
+        }
+
+        .input-group input{
+            width:100%;
+            padding:14px;
+
+            border:none;
+            outline:none;
+
+            border-radius:12px;
+
+            background:rgba(255,255,255,0.18);
+
+            color:white;
+            font-size:15px;
+
+            transition:0.3s;
+        }
+
+        .input-group input::placeholder{
+            color:#ddd;
+        }
+
+        .input-group input:focus{
+            background:rgba(255,255,255,0.28);
+            transform:scale(1.02);
+        }
+
+        button{
+            width:100%;
+            padding:14px;
+
+            border:none;
+            border-radius:12px;
+
+            background:linear-gradient(135deg,#00c6ff,#0072ff);
+
+            color:white;
+
+            font-size:17px;
+            font-weight:bold;
+
+            cursor:pointer;
+
+            transition:0.3s;
+        }
+
+        button:hover{
+            transform:translateY(-2px);
+            box-shadow:0 5px 18px rgba(0,114,255,0.5);
+        }
+
+        /* SIGNUP BUTTON */
+        .signup-btn{
+            margin-top:12px;
+
+            background:linear-gradient(135deg,#ff9966,#ff5e62);
+        }
+
+        .signup-btn:hover{
+            box-shadow:0 5px 18px rgba(255,94,98,0.5);
+        }
+
+        #msg{
+            margin-top:15px;
+            font-size:15px;
+            color:white;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- 🔥 MOVING BACKGROUND VIDEO -->
+    <video autoplay muted loop class="bg-video">
+        <source src="videos/background.mp4" type="video/mp4">
+    </video>
+
+    <div class="overlay"></div>
+
+    <div class="login-box">
+
+        <h1>Login</h1>
+
+        <div class="input-group">
+            <input id="username" placeholder="Username">
+        </div>
+
+        <div class="input-group">
+            <input id="password" type="password" placeholder="Password">
+        </div>
+
+        <button onclick="login()">Login</button>
+
+        <!-- SIGNUP BUTTON -->
+        <button class="signup-btn" onclick="goToSignup()">
+            Sign Up
+        </button>
+
+        <p id="msg"></p>
+
+    </div>
+
+    <script>
+
+        async function login() {
+
+            const usernameEl = document.getElementById("username");
+            const passwordEl = document.getElementById("password");
+            const msg = document.getElementById("msg");
+
+            const username = usernameEl.value.trim();
+            const password = passwordEl.value.trim();
+
+            msg.innerText = "";
+
+            if (!username || !password) {
+                msg.innerText = "Please enter username and password";
+                return;
+            }
+
+            try {
+
+                const res = await fetch(
+                    "http://localhost:3000/api/auth/login",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            username,
+                            password
+                        })
+                    }
+                );
+
+                const data = await res.json();
+
+                console.log("Login response:", data);
+
+                if (data.success || data.token) {
+
+                    if (data.token) {
+                        localStorage.setItem("token", data.token);
+                    }
+
+                    msg.innerText = "Login successful! Redirecting...";
+
+                    setTimeout(() => {
+                        window.location.href = "index.html";
+                    }, 1000);
+
+                } else {
+                    msg.innerText = data.message || "Login failed";
+                }
+
+            } catch (err) {
+                console.error(err);
+                msg.innerText = "Cannot connect to server";
+            }
+        }
+
+        /* GO TO SIGNUP PAGE */
+        /* GO TO SIGNUP PAGE */
+function goToSignup() {
+    console.log("Signup button clicked");
+    // Gamitin ang clean URL
+    window.location.href = "/signup.html";
+}
+
+    </script>
+
+</body>
+</html>

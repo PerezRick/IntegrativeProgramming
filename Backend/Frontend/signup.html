@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Sign Up - Live Background</title>
+
+    <style>
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:Arial, Helvetica, sans-serif;
+        }
+
+        body{
+            height:100vh;
+            overflow:hidden;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            position:relative;
+        }
+
+        .bg-video{
+            position:fixed;
+            right:0;
+            bottom:0;
+            min-width:100%;
+            min-height:100%;
+            object-fit:cover;
+            z-index:-2;
+        }
+
+        .overlay{
+            position:fixed;
+            inset:0;
+            background:rgba(0,0,0,0.45);
+            backdrop-filter:blur(2px);
+            z-index:-1;
+        }
+
+        .signup-box{
+            width:360px;
+            padding:40px;
+            background:rgba(255,255,255,0.12);
+            border:1px solid rgba(255,255,255,0.2);
+            backdrop-filter:blur(12px);
+            border-radius:20px;
+            box-shadow:0 8px 32px rgba(0,0,0,0.35);
+            text-align:center;
+            color:white;
+        }
+
+        .signup-box h1{
+            margin-bottom:25px;
+            font-size:34px;
+            font-weight:bold;
+        }
+
+        .input-group{
+            margin-bottom:18px;
+        }
+
+        .input-group input{
+            width:100%;
+            padding:14px;
+            border:none;
+            outline:none;
+            border-radius:12px;
+            background:rgba(255,255,255,0.18);
+            color:white;
+            font-size:15px;
+            transition:0.3s;
+        }
+
+        .input-group input::placeholder{
+            color:#ddd;
+        }
+
+        .input-group input:focus{
+            background:rgba(255,255,255,0.28);
+            transform:scale(1.02);
+        }
+
+        button{
+            width:100%;
+            padding:14px;
+            border:none;
+            border-radius:12px;
+            background:linear-gradient(135deg,#00c6ff,#0072ff);
+            color:white;
+            font-size:17px;
+            font-weight:bold;
+            cursor:pointer;
+            transition:0.3s;
+            margin-top:8px;
+        }
+
+        button:hover{
+            transform:translateY(-2px);
+            box-shadow:0 5px 18px rgba(0,114,255,0.5);
+        }
+
+        .back-btn{
+            margin-top:12px;
+            background:linear-gradient(135deg,#ff9966,#ff5e62);
+        }
+
+        .back-btn:hover{
+            box-shadow:0 5px 18px rgba(255,94,98,0.5);
+        }
+
+        #msg{
+            margin-top:15px;
+            font-size:15px;
+            color:white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <video autoplay muted loop class="bg-video">
+        <source src="videos/background.mp4" type="video/mp4">
+    </video>
+
+    <div class="overlay"></div>
+
+    <div class="signup-box">
+
+        <h1>Sign Up</h1>
+
+        <div class="input-group">
+            <input id="username" placeholder="Username">
+        </div>
+
+        <div class="input-group">
+            <input id="email" type="email" placeholder="Email">
+        </div>
+
+        <div class="input-group">
+            <input id="password" type="password" placeholder="Password">
+        </div>
+
+        <div class="input-group">
+            <input id="confirmPassword" type="password" placeholder="Confirm Password">
+        </div>
+
+        <button onclick="signup()">Create Account</button>
+
+        <button class="back-btn" onclick="goToLogin()">Back to Login</button>
+
+        <p id="msg"></p>
+
+    </div>
+
+    <script>
+        async function signup() {
+            const username = document.getElementById("username").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value.trim();
+            const confirmPassword = document.getElementById("confirmPassword").value.trim();
+            const msg = document.getElementById("msg");
+
+            msg.innerText = "";
+
+            if (!username || !email || !password || !confirmPassword) {
+                msg.innerText = "Please fill in all fields";
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                msg.innerText = "Passwords do not match";
+                return;
+            }
+
+            if (password.length < 6) {
+                msg.innerText = "Password must be at least 6 characters";
+                return;
+            }
+
+            try {
+                const res = await fetch("http://localhost:3000/api/auth/register", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        username,
+                        email,
+                        password
+                    })
+                });
+
+                const data = await res.json();
+
+                console.log("Signup response:", data);
+
+                if (data.success) {
+                    msg.innerText = "Account created successfully! Redirecting to login...";
+                    msg.style.color = "#00ff88";
+                    
+                    setTimeout(() => {
+                        window.location.href = "login.html";
+                    }, 1500);
+                } else {
+                    msg.innerText = data.message || "Signup failed";
+                    msg.style.color = "#ff6b6b";
+                }
+
+            } catch (err) {
+                console.error("Signup error:", err);
+                msg.innerText = "Cannot connect to server";
+                msg.style.color = "#ff6b6b";
+            }
+        }
+
+        function goToLogin() {
+            window.location.href = "login.html";
+        }
+    </script>
+
+</body>
+</html>
